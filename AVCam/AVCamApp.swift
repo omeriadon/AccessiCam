@@ -1,8 +1,8 @@
 /*
-See the LICENSE.txt file for this sample’s licensing information.
+See the LICENSE.txt file for this sample's licensing information.
 
 Abstract:
-A sample app that shows how to a use the AVFoundation capture APIs to perform media capture.
+A sample app that shows how to use the AVFoundation capture APIs to perform photo capture.
 */
 
 import os

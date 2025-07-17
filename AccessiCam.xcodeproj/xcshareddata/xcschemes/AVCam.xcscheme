@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
-   LastUpgradeVersion = "1700"
+   LastUpgradeVersion = "2600"
    version = "1.3">
    <BuildAction
       parallelizeBuildables = "YES"
@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C4F82C98285ADDA2005D427A"
-               BuildableName = "AVCam.app"
-               BlueprintName = "AVCam"
-               ReferencedContainer = "container:AVCam.xcodeproj">
+               BuildableName = "AccessiCam.app"
+               BlueprintName = "AccessiCam"
+               ReferencedContainer = "container:AccessiCam.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -30,14 +30,13 @@
       <Testables>
          <TestableReference
             skipped = "NO"
-            parallelizable = "YES"
-            useTestSelectionWhitelist = "NO">
+            parallelizable = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C4A11A1528A447FA00670F08"
                BuildableName = "AVCamTests.xctest"
                BlueprintName = "AVCamTests"
-               ReferencedContainer = "container:AVCam.xcodeproj">
+               ReferencedContainer = "container:AccessiCam.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -57,9 +56,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C4F82C98285ADDA2005D427A"
-            BuildableName = "AVCam.app"
-            BlueprintName = "AVCam"
-            ReferencedContainer = "container:AVCam.xcodeproj">
+            BuildableName = "AccessiCam.app"
+            BlueprintName = "AccessiCam"
+            ReferencedContainer = "container:AccessiCam.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <EnvironmentVariables>
@@ -81,9 +80,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C4F82C98285ADDA2005D427A"
-            BuildableName = "AVCam.app"
-            BlueprintName = "AVCam"
-            ReferencedContainer = "container:AVCam.xcodeproj">
+            BuildableName = "AccessiCam.app"
+            BlueprintName = "AccessiCam"
+            ReferencedContainer = "container:AccessiCam.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
