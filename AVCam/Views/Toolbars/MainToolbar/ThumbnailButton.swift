@@ -1,31 +1,30 @@
 /*
-See the LICENSE.txt file for this sample’s licensing information.
+ See the LICENSE.txt file for this sample’s licensing information.
 
-Abstract:
-A view that displays a thumbnail of the last captured media.
-*/
+ Abstract:
+ A view that displays a thumbnail of the last captured media.
+ */
 
-import SwiftUI
 import PhotosUI
+import SwiftUI
 
 /// A view that displays a thumbnail of the last captured media.
 ///
 /// Tapping the view opens the Photos picker.
 struct ThumbnailButton<CameraModel: Camera>: View {
-    
-	@State var camera: CameraModel
-    
+    @State var camera: CameraModel
+
     @State private var selectedItems: [PhotosPickerItem] = []
-	
+
     var body: some View {
-        PhotosPicker( selection: $selectedItems, matching: .images, photoLibrary: .shared()) {
+        PhotosPicker(selection: $selectedItems, matching: .images, photoLibrary: .shared()) {
             thumbnail
         }
-		.frame(width: 64.0, height: 64.0)
-		.cornerRadius(8)
+        .frame(width: 64.0, height: 64.0)
+        .cornerRadius(8)
         .disabled(camera.captureActivity.willCapture)
     }
-    
+
     @ViewBuilder
     var thumbnail: some View {
         if let thumbnail = camera.thumbnail {

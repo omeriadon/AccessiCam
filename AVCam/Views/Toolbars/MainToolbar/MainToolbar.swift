@@ -9,30 +9,28 @@ import PhotosUI
 import SwiftUI
 
 /// A view that displays controls to capture, switch cameras, and view the last captured media item.
-struct MainToolbar<CameraModel: Camera>: PlatformView {
-	@Environment(\.verticalSizeClass) var verticalSizeClass
-	@Environment(\.horizontalSizeClass) var horizontalSizeClass
+struct MainToolbar<CameraModel: Camera>: View {
+    @State var camera: CameraModel
 
-	@State var camera: CameraModel
+    var body: some View {
+        HStack {
+            Spacer()
+            ThumbnailButton(camera: camera)
+                .frame(width: 30)
+            Spacer()
+            CaptureButton(camera: camera)
+                .frame(width: 30)
 
-	var body: some View {
-		HStack {
-			ThumbnailButton(camera: camera)
-				// Hide the thumbnail button when a person interacts with capture controls.
-					.opacity(camera.prefersMinimizedUI ? 0 : 1)
-			Spacer()
-			CaptureButton(camera: camera)
-			Spacer()
-//			Color.clear 
-//				.frame(width: 1, height: 1)
-			Spacer()
-		}
-		.foregroundStyle(.white)
-		.font(.system(size: 24))
-		.frame(width: width, height: height)
-		.padding([.leading, .trailing])
-	}
+            Spacer()
+            SettingsButton()
+                .frame(width: 30)
 
-	var width: CGFloat? { isRegularSize ? 250 : nil }
-	var height: CGFloat? { 80 }
+            Spacer()
+        }
+        .ignoresSafeArea()
+        .foregroundStyle(.white)
+        .font(.title)
+        .frame(height: 130)
+        .padding(.horizontal)
+    }
 }

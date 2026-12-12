@@ -10,44 +10,82 @@ import AVKit
 import SwiftUI
 
 @MainActor
-struct CameraView<CameraModel: Camera>: PlatformView {
+struct CameraView<CameraModel: Camera>: View {
 	@Environment(\.verticalSizeClass) var verticalSizeClass
 	@Environment(\.horizontalSizeClass) var horizontalSizeClass
 
 	@State var camera: CameraModel
 
 	var body: some View {
-		ZStack {
-			// A container view that manages the placement of the preview.
-			PreviewContainer(camera: camera) {
-				// A view that provides a preview of the captured content.
-				CameraPreview(source: camera.previewSource)
-					// Handle capture events from device hardware buttons.
-						.onCameraCaptureEvent(defaultSoundDisabled: true) { event in
-							if event.phase == .ended {
-								let sound: AVCaptureEventSound
+		NavigationStack {
+			ZStack {
+				#if DEBUG
+					// Background: Blurred/dimmed version
+					CameraPreviewWrapper(
+						source: camera.previewSource,
+						isBackground: true
+					)
+					.ignoresSafeArea()
+				#else
+					CameraPreview(source: camera.previewSource, isBackground: true)
+						.ignoresSafeArea()
+				#endif
 
-								sound = .cameraShutter
-								// Capture a photo when pressing a hardware button.
-								await camera.capturePhoto()
-
-								// Play a sound when capturing by clicking an AirPods stem.
-								if event.shouldPlaySound {
-									event.play(sound)
+				VStack(spacing: 0) {
+					ZStack {
+						#if DEBUG
+							ZStack {
+								// Foreground: Clear version
+								CameraPreviewWrapper(
+									source: camera.previewSource,
+									isBackground: false
+								)
+								.onTapGesture { location in
+									Task { await camera.focusAndExpose(at: location) }
 								}
 							}
-						}
-						// Focus and expose at the tapped point.
-						.onTapGesture { location in
-							Task { await camera.focusAndExpose(at: location) }
-						}
-						// The value of `shouldFlashScreen` changes briefly to `true` when capture
-						// starts, and then immediately changes to `false`. Use this change to
-						// flash the screen to provide visual feedback when capturing photos.
-						.opacity(camera.shouldFlashScreen ? 0 : 1)
+						#else
+							ZStack {
+								CameraPreview(source: camera.previewSource)
+									// Handle capture events from device hardware buttons.
+									.onCameraCaptureEvent(defaultSoundDisabled: true) { event in
+										if event.phase == .ended {
+											let sound: AVCaptureEventSound
+
+											sound = .cameraShutter
+											// Capture a photo when pressing a hardware button.
+											await camera.capturePhoto()
+
+											// Play a sound when capturing by clicking an AirPods stem.
+											if event.shouldPlaySound {
+												event.play(sound)
+											}
+										}
+									}
+									// Focus and expose at the tapped point.
+									.onTapGesture { location in
+										Task { await camera.focusAndExpose(at: location) }
+									}
+							}
+						#endif
+					}
+
+					ZStack(alignment: .bottom) {
+						Spacer() // fills space above
+						MainToolbar(camera: camera)
+							.glassEffect(
+								.clear,
+								in: RoundedRectangle(cornerRadius: 90)
+							)
+					}
+					.ignoresSafeArea(edges: .bottom)
+				}
 			}
-			// The main camera user interface.
-			CameraUI(camera: camera)
 		}
 	}
+}
+
+#Preview {
+	CameraView(camera: PreviewCameraModel())
+		.statusBarHidden(true)
 }

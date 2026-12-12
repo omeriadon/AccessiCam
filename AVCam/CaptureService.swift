@@ -31,7 +31,9 @@ actor CaptureService {
 	private let photoCapture = PhotoCapture()
 
 	/// An internal collection of output services.
-	private var photoOutputService: any OutputService { photoCapture }
+	private var photoOutputService: any OutputService {
+		photoCapture
+	}
 
 	/// The video input for the currently selected device camera.
 	private var activeVideoInput: AVCaptureDeviceInput?
@@ -89,7 +91,7 @@ actor CaptureService {
 
 	// MARK: - Capture session life cycle
 
-	func start(with state: CameraState) async throws {
+	func start(with _: CameraState) async throws {
 		// Exit early if not authorized or the session is already running.
 		guard await isAuthorized, !captureSession.isRunning else { return }
 		// Configure the session and start it.
@@ -365,7 +367,7 @@ actor CaptureService {
 
 	private var videoPreviewLayer: AVCaptureVideoPreviewLayer {
 		// Access the capture session's connected preview layer.
-		guard let previewLayer = captureSession.connections.compactMap({ $0.videoPreviewLayer }).first else {
+		guard let previewLayer = captureSession.connections.compactMap(\.videoPreviewLayer).first else {
 			fatalError(
 				"The app is misconfigured. The capture session should have a connection to a preview layer."
 			)
@@ -417,13 +419,13 @@ actor CaptureService {
 		try device.lockForConfiguration()
 
 		let focusMode = isUserInitiated ? AVCaptureDevice.FocusMode.autoFocus : .continuousAutoFocus
-		if device.isFocusPointOfInterestSupported && device.isFocusModeSupported(focusMode) {
+		if device.isFocusPointOfInterestSupported, device.isFocusModeSupported(focusMode) {
 			device.focusPointOfInterest = devicePoint
 			device.focusMode = focusMode
 		}
 
 		let exposureMode = isUserInitiated ? AVCaptureDevice.ExposureMode.autoExpose : .continuousAutoExposure
-		if device.isExposurePointOfInterestSupported && device.isExposureModeSupported(exposureMode) {
+		if device.isExposurePointOfInterestSupported, device.isExposureModeSupported(exposureMode) {
 			device.exposurePointOfInterest = devicePoint
 			device.exposureMode = exposureMode
 		}
@@ -452,7 +454,6 @@ actor CaptureService {
 		photoCapture.$captureActivity
 			.assign(to: &$captureActivity)
 	}
-
 
 	/// Observe when capture control enter and exit a fullscreen appearance.
 	private func observeCaptureControlsState() {

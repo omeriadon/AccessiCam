@@ -8,56 +8,17 @@
 import AVFoundation
 import SwiftUI
 
+typealias AspectRatio = CGSize
+let photoAspectRatio = AspectRatio(width: 3.0, height: 4.0)
+
 /// A view that presents the main camera user interface.
-struct CameraUI<CameraModel: Camera>: PlatformView {
-	@State var camera: CameraModel
+struct CameraUI<CameraModel: Camera>: View {
+    @State var camera: CameraModel
 
-	@Environment(\.verticalSizeClass) var verticalSizeClass
-	@Environment(\.horizontalSizeClass) var horizontalSizeClass
-
-	var body: some View {
-		Group {
-			if isRegularSize {
-				regularUI
-			} else {
-				compactUI
-			}
-		}
-		// Photo-only mode - no overlays needed
-		.overlay {
-			StatusOverlayView(status: camera.status)
-		}
-	}
-
-	/// This view arranges UI elements vertically.
-	@ViewBuilder
-	var compactUI: some View {
-		VStack(spacing: 0) {
-			Spacer()
-			MainToolbar(camera: camera)
-				.padding(.bottom, bottomPadding)
-		}
-	}
-
-	/// This view arranges UI elements in a layered stack.
-	@ViewBuilder
-	var regularUI: some View {
-		VStack {
-			Spacer()
-			ZStack {
-				MainToolbar(camera: camera)
-			}
-			.frame(width: 740)
-			.background(.ultraThinMaterial.opacity(0.8))
-			.cornerRadius(12)
-			.padding(.bottom, 32)
-		}
-	}
-
-	var bottomPadding: CGFloat {
-		// Dynamically calculate the offset for the bottom toolbar in iOS.
-		let bounds = UIScreen.main.bounds
-		let rect = AVMakeRect(aspectRatio: photoAspectRatio, insideRect: bounds)
-		return (rect.minY.rounded() / 2) + 12
-	}
+    var body: some View {
+        MainToolbar(camera: camera)
+            .overlay {
+                StatusOverlayView(status: camera.status)
+            }
+    }
 }

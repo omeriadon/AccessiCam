@@ -1,9 +1,9 @@
 /*
-See the LICENSE.txt file for this sample’s licensing information.
+ See the LICENSE.txt file for this sample’s licensing information.
 
-Abstract:
-Supporting data types for the app.
-*/
+ Abstract:
+ Supporting data types for the app.
+ */
 
 import AVFoundation
 
@@ -30,9 +30,9 @@ enum CaptureActivity {
     case idle
     /// A status that indicates the capture service is performing photo capture.
     case photoCapture(willCapture: Bool = false)
-    
+
     var willCapture: Bool {
-        if case .photoCapture(let willCapture) = self {
+        if case let .photoCapture(willCapture) = self {
             return willCapture
         }
         return false
@@ -54,8 +54,6 @@ struct CameraState {
     var qualityPrioritization = QualityPrioritization.quality
 }
 
-
-
 enum QualityPrioritization: Int, Identifiable, CaseIterable, CustomStringConvertible, Codable {
     var id: Self { self }
     case speed = 1
@@ -63,7 +61,7 @@ enum QualityPrioritization: Int, Identifiable, CaseIterable, CustomStringConvert
     case quality
     var description: String {
         switch self {
-        case.speed:
+        case .speed:
             return "Speed"
         case .balanced:
             return "Balanced"
@@ -95,5 +93,6 @@ extension OutputService {
         // Set the rotation angle on the output object's video connection.
         output.connection(with: .video)?.videoRotationAngle = angle
     }
-    func updateConfiguration(for device: AVCaptureDevice) {}
+
+    func updateConfiguration(for _: AVCaptureDevice) {}
 }

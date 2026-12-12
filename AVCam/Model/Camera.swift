@@ -14,42 +14,36 @@ import SwiftUI
 /// simple to swap out the real camera for a test camera when previewing SwiftUI views.
 @MainActor
 protocol Camera: AnyObject, SendableMetatype {
-	/// Provides the current status of the camera.
-	var status: CameraStatus { get }
+    /// Provides the current status of the camera.
+    var status: CameraStatus { get }
 
-	/// The camera's current activity state, which can be photo capture or idle.
-	var captureActivity: CaptureActivity { get }
+    /// The camera's current activity state, which can be photo capture or idle.
+    var captureActivity: CaptureActivity { get }
 
-	/// The source of video content for a camera preview.
-	var previewSource: PreviewSource { get }
+    /// The source of video content for a camera preview.
+    var previewSource: PreviewSource { get }
 
-	/// Starts the camera capture pipeline.
-	func start() async
+    /// Starts the camera capture pipeline.
+    func start() async
 
-	/// A Boolean value that indicates whether the camera prefers showing a minimized set of UI controls.
-	var prefersMinimizedUI: Bool { get }
+    /// A Boolean value that indicates whether the camera is currently switching camera devices.
+    var isSwitchingVideoDevices: Bool { get }
 
-	/// A Boolean value that indicates whether the camera is currently switching camera devices.
-	var isSwitchingVideoDevices: Bool { get }
+    /// Performs a one-time automatic focus and exposure operation.
+    func focusAndExpose(at point: CGPoint) async
 
-	/// Performs a one-time automatic focus and exposure operation.
-	func focusAndExpose(at point: CGPoint) async
+    /// A value that indicates how to balance the photo capture quality versus speed.
+    var qualityPrioritization: QualityPrioritization { get set }
 
-	/// A value that indicates how to balance the photo capture quality versus speed.
-	var qualityPrioritization: QualityPrioritization { get set }
+    /// Captures a photo and writes it to the user's photo library.
+    func capturePhoto() async
 
-	/// Captures a photo and writes it to the user's photo library.
-	func capturePhoto() async
+    /// A thumbnail image for the most recent photo capture.
+    var thumbnail: CGImage? { get }
 
-	/// A Boolean value that indicates whether to show visual feedback when capture begins.
-	var shouldFlashScreen: Bool { get }
+    /// An error if the camera encountered a problem.
+    var error: Error? { get }
 
-	/// A thumbnail image for the most recent photo capture.
-	var thumbnail: CGImage? { get }
-
-	/// An error if the camera encountered a problem.
-	var error: Error? { get }
-
-	/// Synchronize the state of the camera with the persisted values.
-	func syncState() async
+    /// Synchronize the state of the camera with the persisted values.
+    func syncState() async
 }

@@ -42,7 +42,9 @@ final class CameraModel: Camera {
 	private(set) var error: Error?
 
 	/// An object that provides the connection between the capture session and the video preview layer.
-	var previewSource: PreviewSource { captureService.previewSource }
+	var previewSource: PreviewSource {
+		captureService.previewSource
+	}
 
 	/// An object that saves captured media to a person's Photos library.
 	private let mediaLibrary = MediaLibrary()
@@ -79,7 +81,6 @@ final class CameraModel: Camera {
 		}
 	}
 
-
 	// MARK: - Photo capture
 
 	/// Captures a photo and writes it to the user's Photos library.
@@ -94,7 +95,6 @@ final class CameraModel: Camera {
 			self.error = error
 		}
 	}
-
 
 	/// A value that indicates how to balance the photo capture quality versus speed.
 	var qualityPrioritization = QualityPrioritization.quality {
@@ -129,7 +129,7 @@ final class CameraModel: Camera {
 	private func observeState() {
 		Task {
 			// Await new thumbnails that the media library generates when saving a file.
-			for await thumbnail in mediaLibrary.thumbnails.compactMap({ $0 }) {
+			for await thumbnail in mediaLibrary.thumbnails.compactMap(\.self) {
 				self.thumbnail = thumbnail
 			}
 		}
@@ -147,7 +147,6 @@ final class CameraModel: Camera {
 			}
 		}
 
-
 		Task {
 			// Await updates to a person's interaction with the Camera Control HUD.
 			for await isShowingFullscreenControls in await captureService.$isShowingFullscreenControls
@@ -161,3 +160,46 @@ final class CameraModel: Camera {
 		}
 	}
 }
+
+#if DEBUG
+	/// A preview-only camera model for SwiftUI previews.
+	@MainActor
+	@Observable
+	final class PreviewCameraModel: Camera {
+		private(set) var status = CameraStatus.running
+		private(set) var captureActivity = CaptureActivity.idle
+		private(set) var prefersMinimizedUI = false
+		private(set) var isSwitchingVideoDevices = false
+		private(set) var shouldFlashScreen = false
+		private(set) var thumbnail: CGImage?
+		private(set) var error: Error?
+		var qualityPrioritization = QualityPrioritization.quality
+
+		let previewSource: PreviewSource = PreviewImageSource()
+
+		func start() async {
+			// No-op for preview
+		}
+
+		func focusAndExpose(at _: CGPoint) async {
+			// No-op for preview
+		}
+
+		func capturePhoto() async {
+			// Simulate capture animation
+			shouldFlashScreen = true
+			withAnimation(.linear(duration: 0.01)) {
+				shouldFlashScreen = false
+			}
+
+			// Simulate capture activity
+			captureActivity = .photoCapture(willCapture: true)
+			try? await Task.sleep(nanoseconds: 100_000_000) // 0.1 second
+			captureActivity = .idle
+		}
+
+		func syncState() async {
+			// No-op for preview
+		}
+	}
+#endif
